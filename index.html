@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.K. Typing Tutor | Pro Edition</title>
+    <style>
+        :root { 
+            --main-blue: #004085;
+            --typing-green: #ccff66; 
+            --gold: #ffd700;
+            --dark-bg: #1a1a1a;
+            --learn-purple: #673ab7;
+            --live-red: #ff3333;
+        }
+        * { box-sizing: border-box; } 
+        body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; height: 100vh; overflow: hidden; }
+        
+        #home-page { height: 100vh; overflow-y: auto; background: #0056b3; color: white; padding: 20px; text-align: center; display: flex; flex-direction: column; position: relative; }
+        .fs-btn-home { position: absolute; top: 10px; right: 10px; background: #333; color: var(--gold); border: 1px solid var(--gold); padding: 8px 15px; cursor: pointer; border-radius: 5px; font-weight: bold; z-index: 10; }
+        
+        .exam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1200px; margin: 30px auto; padding: 10px; }
+        .exam-card { background: white; color: #333; padding: 20px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: 0.3s; position: relative; }
+        .exam-card:hover { transform: translateY(-5px); }
+        .exam-card h3 { margin: 0 0 5px 0; color: var(--main-blue); font-size: 20px; }
+        .exam-card p { margin: 0 0 15px 0; font-size: 13px; color: #666; font-weight: bold; }
+        
+        .learn-card { border: 3px solid var(--gold); background: #f3e5f5; }
+        .learn-card h3 { color: var(--learn-purple); }
+        .live-card { border: 3px solid var(--live-red); background: #fff1f1; }
+        .live-card h3 { color: var(--live-red); }
+        .live-badge { position: absolute; top: 5px; right: 5px; background: red; color: white; font-size: 10px; padding: 2px 8px; border-radius: 10px; animation: blink 1s infinite; font-weight: bold; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-hi, .btn-en { flex: 1; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-hi { background: #28a745; }
+        .btn-en { background: #007bff; }
+
+        #typing-lab { display: none; height: 100vh; flex-direction: column; background: #6060c0; }
+        
+        .nav-bar { background: #333; color: var(--gold); padding: 8px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #555; }
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .nav-center { flex-grow: 1; text-align: center; font-weight: bold; font-size: 20px; color: var(--gold); }
+        .nav-right { display: flex; align-items: center; }
+
+        .back-btn { background: #eee; border: 1px solid #ccc; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; color: #333; }
+        .fs-btn-top { background: #333; color: white; border: 1px solid #777; padding: 5px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 13px; }
+
+        .main-layout { flex: 1; display: flex; flex-direction: column; padding: 10px; overflow: hidden; }
+        #display-box { height: 45%; background: white; border: 3px solid #333; padding: 20px; overflow-y: auto; font-size: 22px; line-height: 1.8; user-select: none; text-align: justify; }
+
+        .control-strip { background: #7a7ae2; color: white; padding: 10px; display: flex; justify-content: space-between; align-items: center; border: 3px solid #333; gap: 10px; border-top: none; border-bottom: none; }
+        .timer-box { font-size: 28px; background: #000; color: #0f0; padding: 2px 15px; border-radius: 5px; font-family: monospace; border: 2px solid #555; }
+        #typing-area { height: 45%; background: var(--typing-green); border: 3px solid #333; padding: 20px; outline: none; resize: none; font-size: 22px; width: 100%; font-family: inherit; }
+
+        .submit-btn { background: #28a745; color: white; border: 2px solid white; padding: 9px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 15px; }
+
+        #admin-panel-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f8f9fa; z-index: 20000; display: none; padding: 20px; overflow-y: auto; color: #333; }
+        .admin-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px;}
+        .admin-input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .scroll-area { height: 150px; overflow-y: auto; border: 1px solid #ddd; background: #fafafa; }
+        .ex-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .ex-table td { border: 1px solid #eee; padding: 8px; }
+        .del-btn { background: red; color: white; border: none; padding: 2px 6px; cursor: pointer; border-radius: 3px; }
+
+        .word { padding: 0 3px; display: inline-block; border-radius: 3px; }
+        .active { background: yellow; border-bottom: 2px solid red; }
+        .correct { color: green; }
+        .wrong-bg { background: #ff4d4d; color: white; }
+
+        #result-modal { position: fixed; top:0; left:0; width:100%; height:100%; background: #fff; display: none; flex-direction: column; z-index: 9999; overflow-y: auto; }
+        .res-header { background: #003366; color: white; padding: 25px; text-align: center; }
+        .res-container { max-width: 900px; margin: 25px auto; width: 95%; }
+        .res-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .res-table td { border: 1px solid #ccc; padding: 12px; font-size: 16px; width: 25%; }
+        .res-label { background: #f8f9fa; font-weight: bold; color: #555; }
+        .res-val { font-weight: bold; font-size: 18px; }
+        .typed-box { width: 100%; height: 200px; border: 1px solid #ccc; padding: 15px; overflow-y: auto; background: #fff; font-size: 18px; line-height: 1.6; }
+        
+        /* Analysis Colors */
+        .res-word-correct { color: green; font-weight: 500; }
+        .res-word-wrong { color: red; text-decoration: line-through; }
+        .res-word-half { color: orange; border-bottom: 2px dashed orange; }
+    </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6611721360378636"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div id="home-page">
+    <button class="fs-btn-home" onclick="toggleFS()">🖥️ FULL SCREEN</button>
+    <h1 style="font-size: 40px; margin: 30px 0 10px;">R.K. TYPING TUTOR</h1>
+    <p style="color: gold; font-weight: bold; letter-spacing: 2px;">PREMIUM EXAM PORTAL</p>
+    
+    <div class="exam-grid">
+        <div class="exam-card learn-card"><h3>🎓 Learn Typing</h3><p>Zero To Hero</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'Learn Typing', true)">Hindi</button><button class="btn-en" onclick="startLab('en', 'Learn Typing', true)">English</button></div></div>
+        <div class="exam-card live-card"><div class="live-badge">LIVE</div><h3>🔴 Live Exam</h3><p>All Current Exam</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'Live Exam', false, true)">Hindi</button><button class="btn-en" onclick="startLab('en', 'Live Exam', false, true)">English</button></div></div>
+        <div class="exam-card"><h3>🇮🇳 All India Exam</h3><p>Practice Mode</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'All India Exam')">Hindi</button><button class="btn-en" onclick="startLab('en', 'All India Exam')">English</button></div></div>
+        <div class="exam-card"><h3>🏢 SSC Exams</h3><p>CGL / CHSL / MTS</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'SSC Exams')">Hindi</button><button class="btn-en" onclick="startLab('en', 'SSC Exams')">English</button></div></div>
+        <div class="exam-card"><h3>🚂 Railway NTPC</h3><p>RRB Clerk Grade</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'Railway NTPC')">Hindi</button><button class="btn-en" onclick="startLab('en', 'Railway NTPC')">English</button></div></div>
+        <div class="exam-card"><h3>👮 UP Police</h3><p>ASI / SI / Clerk</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'UP Police')">Hindi</button><button class="btn-en" onclick="startLab('en', 'UP Police')">English</button></div></div>
+        <div class="exam-card"><h3>🏛️ UPSC Typing</h3><p>Civil Services / EPFO</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'UPSC Typing')">Hindi</button><button class="btn-en" onclick="startLab('en', 'UPSC Typing')">English</button></div></div>
+        <div class="exam-card"><h3>⚖️ High Court</h3><p>RO / ARO / Steno</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'High Court')">Hindi</button><button class="btn-en" onclick="startLab('en', 'High Court')">English</button></div></div>
+        <div class="exam-card"><h3>🛡️ BSF Exam</h3><p>HC Ministerial</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'BSF Exam')">Hindi</button><button class="btn-en" onclick="startLab('en', 'BSF Exam')">English</button></div></div>
+        <div class="exam-card"><h3>📝 State Exams</h3><p>Junior Assistant</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi', 'State Exam')">Hindi</button><button class="btn-en" onclick="startLab('en', 'State Exam')">English</button></div></div>
+        <div id="dynamic-exams" style="display: contents;"></div>
+    </div>
+
+    <div style="color: gold; margin-top: 40px; font-weight: bold;">Developed by : Rahul Kushwaha</div>
+    <div style="background: transparent; padding: 10px; margin-top: 5px;"><button style="font-size:10px; cursor:pointer; color: #0056b3; background: none; border: none;" onclick="openAdminPanel()">.</button></div>
+</div>
+
+<div id="admin-panel-overlay">
+    <h2 style="border-bottom:3px solid var(--main-blue); padding-bottom:10px; margin-top:0;">🚀 Super Admin Dashboard</h2>
+    
+    <div class="admin-card" style="background:#fff3cd;">
+        <h3>⚙️ Rules & Global Settings</h3>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="flex: 1;"><label><b>Select Exam:</b></label><select id="adm-selected-exam" class="admin-input"></select></div>
+            <div style="flex: 1;"><label><b>Language:</b></label><select id="adm-selected-lang" class="admin-input"><option value="en">English</option><option value="hi">Hindi</option></select></div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-top:10px;">
+            <div class="admin-card">
+                <label>Backspace:</label><select id="adm-backspace" class="admin-input"><option value="full">Full</option><option value="word">Word</option><option value="none">None</option></select>
+                <label>Scroll Mode:</label><select id="adm-scroll" class="admin-input"><option value="auto">Auto Scroll</option><option value="manual">Manual Scroll</option></select>
+                <label>Highlight Word:</label><select id="adm-highlight" class="admin-input"><option value="both">Word + Error</option><option value="word">Only Word</option><option value="none">No Highlight</option></select>
+            </div>
+            <div class="admin-card">
+                <label>Time (Min):</label><input type="number" id="adm-time" class="admin-input" value="15">
+                <label>Manual Word Limit:</label><input type="number" id="adm-word-limit" class="admin-input" placeholder="e.g. 500">
+                <label>Formula & Rule:</label><select id="adm-formula" class="admin-input"><option value="net">Net Speed</option><option value="gross">Gross Speed</option></select>
+            </div>
+            <div class="admin-card">
+                <label>Interface BG:</label><input type="color" id="adm-bg-color" class="admin-input" value="#6060c0">
+                <label>Paragraph Box Color:</label><input type="color" id="adm-para-color" class="admin-input" value="#ffffff">
+                <label>Typing Area Color:</label><input type="color" id="adm-typing-color" class="admin-input" value="#ccff66">
+            </div>
+        </div>
+        <div class="admin-card" style="background: #e1f5fe;">
+            <label><b>Custom Result Formula (JS Code):</b></label>
+            <textarea id="adm-custom-js" class="admin-input" style="height: 80px;" placeholder="e.g. netWPM = Math.round(correctWords / timeSpent);"></textarea>
+            <p style="font-size: 10px; color: #555;">Variables available: wordIdx, errors, backspaces, timeSpentMin</p>
+        </div>
+        <button onclick="saveAdminSettings()" style="width:100%; background:green; color:white; padding:12px; font-weight:bold; border:none; cursor:pointer; border-radius:5px;">SAVE CONFIGURATION</button>
+    </div>
+
+    <div class="admin-card" style="background:#f3e5f5; border: 2px solid var(--learn-purple);">
+        <h3 style="color: var(--learn-purple);">🎓 Learn Typing Manager</h3>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <select id="learn-lang" class="admin-input" style="width:100px;"><option value="en">English</option><option value="hi">Hindi</option></select>
+            <input type="text" id="new-learn-title" class="admin-input" placeholder="Lesson Title">
+            <button onclick="addLearnEx()" style="background:var(--learn-purple); color:white; border:none; padding:10px; cursor:pointer; font-weight:bold;">ADD LESSON</button>
+        </div>
+        <textarea id="new-learn-text" class="admin-input" placeholder="Lesson Content..."></textarea>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div class="scroll-area"><table class="ex-table"><tbody id="learn-list-en"></tbody></table></div>
+            <div class="scroll-area"><table class="ex-table"><tbody id="learn-list-hi"></tbody></table></div>
+        </div>
+    </div>
+
+    <div class="admin-card" style="background:#e3f2fd;">
+        <h3>📂 Manage Extra Exam Cards</h3>
+        <div style="display:flex; gap:10px;">
+            <input type="text" id="new-card-title" class="admin-input" placeholder="New Exam Name">
+            <input type="text" id="new-card-desc" class="admin-input" placeholder="Subtitle">
+            <button onclick="addNewExamCard()" style="background:#007bff; color:white; padding:10px; border:none; cursor:pointer; font-weight:bold;">ADD CARD</button>
+        </div>
+        <div class="scroll-area"><table class="ex-table"><tbody id="admin-card-list"></tbody></table></div>
+    </div>
+
+    <div class="admin-card" style="border: 2px solid var(--live-red); background: #fff1f1;"><h3 style="color: var(--live-red);">🔴 Live Exam Manager</h3><div style="display: flex; gap: 10px;"><select id="live-lang" class="admin-input" style="width:100px;"><option value="en">English</option><option value="hi">Hindi</option></select><input type="text" id="live-ex-title" class="admin-input" placeholder="Title" style="flex:1;"><button onclick="addLiveEx()" style="background:red; color:white; border:none; padding:10px; cursor:pointer;">Publish</button></div><textarea id="live-ex-text" class="admin-input" placeholder="Content..."></textarea></div>
+
+    <div class="admin-card">
+        <h3>📂 General Exercise Manager</h3>
+        <div style="display:flex; gap:10px;">
+            <select id="add-lang" class="admin-input"><option value="en">English</option><option value="hi">Hindi</option></select>
+            <input type="text" id="new-ex-title" class="admin-input" placeholder="Title">
+            <button onclick="addNewEx()" style="background:green; color:white; border:none; padding:10px; cursor:pointer;">ADD</button>
+        </div>
+        <textarea id="new-ex-text" class="admin-input" placeholder="Content..."></textarea>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div class="scroll-area"><table class="ex-table"><tbody id="ex-list-en"></tbody></table></div>
+            <div class="scroll-area"><table class="ex-table"><tbody id="ex-list-hi"></tbody></table></div>
+        </div>
+    </div>
+
+    <button onclick="closeAdmin()" style="width:100%; margin-top:10px; padding:15px; cursor:pointer; font-weight:bold;">CLOSE ADMIN PANEL</button>
+</div>
+
+<div id="typing-lab">
+    <div class="nav-bar">
+        <div class="nav-left">
+            <button class="back-btn" onclick="location.reload()">← BACK</button>
+        </div>
+        <div class="nav-center" id="lab-main-title">R.K. [Exam Name]</div>
+        <div class="nav-right">
+            <button class="fs-btn-top" onclick="toggleFS()">🖥️ FULL SCREEN</button>
+        </div>
+    </div>
+    
+    <div class="main-layout">
+        <div id="display-box">Loading...</div>
+        <div class="control-strip">
+            <div>Font: <button onclick="changeFont(-1)">-</button> <b id="font-size-val">22</b> <button onclick="changeFont(1)">+</button></div>
+            <div>Time: <select id="adm-time-display" style="padding: 2px 5px; background: #fff; border-radius: 3px;"><option>15 Min</option></select> 
+                <button onclick="changeEx(-1)"> << </button> 
+                <select id="ex-selector" onchange="jumpToEx(this.value)" style="padding: 2px 5px; font-weight: bold; border-radius: 3px; cursor: pointer; border: 1px solid #333;"></select> 
+                <button onclick="changeEx(1)"> >> </button>
+            </div>
+            <div class="timer-box" id="timer">15:00</div>
+            <button class="submit-btn" onclick="submitTest()">SUBMIT TEST</button>
+        </div>
+        <textarea id="typing-area" autocomplete="off" spellcheck="false" placeholder="टाइप करना यहाँ शुरू करें..."></textarea>
+    </div>
+</div>
+
+<div id="result-modal">
+    <div class="res-header"><h1>R.K. TYPING TUTOR - RESULT</h1><p id="res-exam-title" style="color:yellow; font-weight:bold;"></p></div>
+    <div class="res-container">
+        <table class="res-table">
+            <tr><td class="res-label">Net Speed</td><td class="res-val" style="color:blue" id="res-net">0 WPM</td><td class="res-label">Accuracy</td><td class="res-val" style="color:green" id="res-acc">0%</td></tr>
+            <tr><td class="res-label">Correct</td><td id="res-cor">0</td><td class="res-label">Incorrect</td><td id="res-incor" style="color:red">0</td></tr>
+            <tr><td class="res-label">Backspaces</td><td id="res-back">0</td><td class="res-label">Duration</td><td id="res-duration">00:00</td></tr>
+            <tr><td class="res-label">Total Words</td><td id="res-total">0</td><td class="res-label">Status</td><td id="res-status">--</td></tr>
+        </table>
+        <h3 style="margin-bottom: 5px; color: #333;">Typing Analysis (Visual Report):</h3>
+        <div id="res-typed" class="typed-box"></div>
+        <button onclick="location.reload()" style="display:block; margin:20px auto; padding:12px 40px; background:var(--main-blue); color:white; border:none; cursor:pointer; font-weight:bold; border-radius:5px;">OK</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDv2kJaLc0jn_pyIsouHsriHTrSIxYY9Z8",
+        authDomain: "rktypingtutor.firebaseapp.com",
+        projectId: "rktypingtutor",
+        databaseURL: "https://rktypingtutor-default-rtdb.firebaseio.com/",
+        appId: "1:885084385479:web:55a45a8dd10495e5038ee2"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.cloudEx = { hi: [], en: [] };
+    window.liveEx = { hi: [], en: [] };
+    window.learnEx = { hi: [], en: [] };
+    let curLang="en", curExam="", exIdx=0, words=[], typedWords=[], wordIdx=0, timeLeft=0, interval=null, started=false, errors=0, backspaces=0, fontSize=22, isLearnMode=false, isLiveMode=false, totalTimeSet=900;
+
+    const staticExams = ["Learn Typing", "Live Exam", "All India Exam", "SSC Exams", "Railway NTPC", "UP Police", "UPSC Typing", "High Court", "BSF Exam", "State Exam"];
+
+    // Basic Firebase Listeners
+    onValue(ref(db, 'learn_typing'), (snap) => {
+        const d = snap.val(); window.learnEx = { hi: [], en: [] }; let enL="", hiL="";
+        if(d){
+            if(d.en) for(let id in d.en){ window.learnEx.en.push(d.en[id]); enL+=`<tr><td>${d.en[id].title}</td><td><button class="del-btn" onclick="delLearnEx('en','${id}')">X</button></td></tr>`; }
+            if(d.hi) for(let id in d.hi){ window.learnEx.hi.push(d.hi[id]); hiL+=`<tr><td>${d.hi[id].title}</td><td><button class="del-btn" onclick="delLearnEx('hi','${id}')">X</button></td></tr>`; }
+        }
+        document.getElementById('learn-list-en').innerHTML = enL; document.getElementById('learn-list-hi').innerHTML = hiL;
+    });
+
+    onValue(ref(db, 'exercises'), (snap) => {
+        const d = snap.val(); window.cloudEx = { hi: [], en: [] }; let enH="", hiH="";
+        if(d){
+            if(d.en) for(let id in d.en){ window.cloudEx.en.push(d.en[id]); enH+=`<tr><td>${d.en[id].title}</td><td><button class="del-btn" onclick="delEx('en','${id}')">X</button></td></tr>`; }
+            if(d.hi) for(let id in d.hi){ window.cloudEx.hi.push(d.hi[id]); hiH+=`<tr><td>${d.hi[id].title}</td><td><button class="del-btn" onclick="delEx('hi','${id}')">X</button></td></tr>`; }
+        }
+        document.getElementById('ex-list-en').innerHTML = enH; document.getElementById('ex-list-hi').innerHTML = hiH;
+    });
+
+    onValue(ref(db, 'exams'), (snap) => {
+        const data = snap.val();
+        const container = document.getElementById('dynamic-exams');
+        const admList = document.getElementById('admin-card-list');
+        const drop = document.getElementById('adm-selected-exam');
+        container.innerHTML = ""; admList.innerHTML = "";
+        let opts = ""; staticExams.forEach(e => opts += `<option value="${e}">${e}</option>`);
+        for(let key in data) {
+            container.innerHTML += `<div class="exam-card"><h3>${key}</h3><p>${data[key].description}</p><div class="btn-group"><button class="btn-hi" onclick="startLab('hi','${key}')">Hindi</button><button class="btn-en" onclick="startLab('en','${key}')">English</button></div></div>`;
+            admList.innerHTML += `<tr><td>${key}</td><td><button class="del-btn" onclick="delExamCard('${key}')">X</button></td></tr>`;
+            opts += `<option value="${key}">${key}</option>`;
+        }
+        drop.innerHTML = opts;
+    });
+
+    window.saveAdminSettings = () => {
+        const e = document.getElementById('adm-selected-exam').value, l = document.getElementById('adm-selected-lang').value;
+        const r = { 
+            backspace: document.getElementById('adm-backspace').value, 
+            scrollMode: document.getElementById('adm-scroll').value, 
+            highlight: document.getElementById('adm-highlight').value, 
+            formula: document.getElementById('adm-formula').value, 
+            time: document.getElementById('adm-time').value, 
+            wordLimit: document.getElementById('adm-word-limit').value || 0, 
+            bgColor: document.getElementById('adm-bg-color').value, 
+            paraColor: document.getElementById('adm-para-color').value, 
+            typingColor: document.getElementById('adm-typing-color').value,
+            customJS: document.getElementById('adm-custom-js').value
+        };
+        set(ref(db, `exam_rules/${e}/${l}`), r).then(() => alert("Settings Saved Successfully"));
+    };
+
+    window.startLab = async (lang, exam, learn = false, live = false) => {
+        isLearnMode = learn; isLiveMode = live;
+        const list = isLiveMode ? window.liveEx[lang] : (isLearnMode ? window.learnEx[lang] : window.cloudEx[lang]);
+        if(!list || list.length === 0) return alert("No Content Available!");
+        const rs = await get(ref(db, `exam_rules/${exam}/${lang}`));
+        window.activeRules = rs.exists() ? rs.val() : { backspace:'full', scrollMode:'auto', highlight:'both', time:15, bgColor:'#6060c0', paraColor:'#ffffff', typingColor:'#ccff66', customJS:'' };
+        
+        document.getElementById('typing-lab').style.backgroundColor = window.activeRules.bgColor;
+        document.getElementById('display-box').style.backgroundColor = window.activeRules.paraColor;
+        document.getElementById('typing-area').style.backgroundColor = window.activeRules.typingColor;
+        
+        curLang = lang; curExam = exam;
+        document.getElementById('home-page').style.display='none';
+        document.getElementById('typing-lab').style.display='flex';
+        document.getElementById('lab-main-title').innerText = "R.K. " + exam;
+        totalTimeSet = parseInt(window.activeRules.time)*60;
+        exIdx = 0; resetLab();
+    };
+
+    window.resetLab = () => {
+        clearInterval(interval);
+        const list = isLiveMode ? window.liveEx[curLang] : (isLearnMode ? window.learnEx[curLang] : window.cloudEx[curLang]);
+        if(!list[exIdx]) return;
+        
+        const selector = document.getElementById('ex-selector');
+        selector.innerHTML = "";
+        list.forEach((_, i) => { selector.innerHTML += `<option value="${i}" ${i===exIdx?'selected':''}>${isLearnMode?'Day':'Ex'}: ${i+1}</option>`; });
+
+        words = list[exIdx].content.split(/\s+/).filter(w=>w!=="");
+        typedWords = [];
+        document.getElementById('display-box').innerHTML = words.map((w,i)=>`<span id="w-${i}" class="word">${w}</span>`).join(" ");
+        wordIdx=0; errors=0; backspaces=0; started=false; timeLeft = totalTimeSet;
+        updateUI(timeLeft); 
+        document.getElementById('typing-area').value="";
+        document.getElementById('typing-area').focus(); 
+        highlight();
+    };
+
+    document.getElementById('typing-area').onkeydown = function(e){
+        if(!started && e.key.length === 1) { started = true; runClock(); }
+        if(e.key === 'Backspace') { 
+            backspaces++; 
+            if(window.activeRules.backspace === 'none') e.preventDefault(); 
+        }
+        if(e.key === ' ') {
+            e.preventDefault();
+            let typed = this.value.trim().split(/\s+/).pop() || "";
+            typedWords.push(typed); // Store for result analysis
+            
+            const el = document.getElementById('w-'+wordIdx);
+            if(typed === words[wordIdx]) { el.classList.add('correct'); } 
+            else { errors++; el.classList.add('wrong-bg'); }
+            
+            this.value += " "; wordIdx++; highlight();
+            if(wordIdx >= words.length) submitTest();
+        }
+    };
+
+    function highlight() {
+        document.querySelectorAll('.word').forEach(el=>el.classList.remove('active'));
+        const el = document.getElementById('w-'+wordIdx);
+        if(el) { 
+            el.classList.add('active'); 
+            if(window.activeRules.scrollMode === 'auto') el.scrollIntoView({behavior:'smooth', block:'center'}); 
+        }
+    }
+
+    function runClock() { interval = setInterval(() => { timeLeft--; updateUI(timeLeft); if(timeLeft <= 0) submitTest(); }, 1000); }
+    function updateUI(s) { let m=Math.floor(s/60), sec=s%60; document.getElementById('timer').innerText = m.toString().padStart(2,'0')+":"+sec.toString().padStart(2,'0'); }
+
+    window.submitTest = () => {
+        clearInterval(interval);
+        const timeSpentMin = (totalTimeSet - timeLeft) / 60 || 0.1;
+        let correctWords = wordIdx - errors;
+        
+        // Default Logic
+        let netWPM = Math.max(0, Math.round((correctWords)/timeSpentMin));
+        
+        // APPLY CUSTOM JS FORMULA FROM ADMIN IF EXISTS
+        if(window.activeRules.customJS && window.activeRules.customJS.trim() !== ""){
+            try {
+                eval(window.activeRules.customJS);
+            } catch(e) { console.error("Custom Formula Error:", e); }
+        }
+
+        document.getElementById('res-net').innerText = netWPM + " WPM";
+        document.getElementById('res-acc').innerText = Math.round((correctWords/Math.max(1,wordIdx))*100) + "%";
+        document.getElementById('res-cor').innerText = correctWords;
+        document.getElementById('res-incor').innerText = errors;
+        document.getElementById('res-back').innerText = backspaces;
+        document.getElementById('res-duration').innerText = Math.floor((totalTimeSet-timeLeft)/60) + ":" + ((totalTimeSet-timeLeft)%60).toString().padStart(2, '0');
+        document.getElementById('res-total').innerText = wordIdx;
+        document.getElementById('res-status').innerText = netWPM >= 30 ? "QUALIFIED ✅" : "NOT QUALIFIED ❌";
+        document.getElementById('res-status').style.color = netWPM >= 30 ? "green" : "red";
+
+        // --- ENHANCED RESULT ANALYSIS BOX ---
+        let analysisHTML = "";
+        for(let i=0; i < wordIdx; i++){
+            let original = words[i];
+            let typed = typedWords[i] || "";
+            
+            if(typed === original) {
+                analysisHTML += `<span class="res-word-correct">${original}</span> `;
+            } else if(typed === "") {
+                analysisHTML += `<span class="res-word-half">${original}</span> `;
+            } else {
+                analysisHTML += `<span class="res-word-wrong">${typed}</span><small style="color:#999">(${original})</small> `;
+            }
+        }
+        document.getElementById('res-typed').innerHTML = analysisHTML;
+        document.getElementById('result-modal').style.display='flex';
+    };
+
+    // Helper functions
+    window.openAdminPanel = () => { if(prompt("Pass:") === "rahul@93") document.getElementById('admin-panel-overlay').style.display='block'; };
+    window.closeAdmin = () => document.getElementById('admin-panel-overlay').style.display='none';
+    window.changeFont = (v) => { fontSize+=v; document.getElementById('display-box').style.fontSize=fontSize+"px"; document.getElementById('font-size-val').innerText=fontSize; };
+    window.changeEx = (v) => { const list = isLiveMode ? window.liveEx[curLang] : (isLearnMode ? window.learnEx[curLang] : window.cloudEx[curLang]); exIdx = (exIdx+v+list.length)%list.length; resetLab(); };
+    window.toggleFS = () => { if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
+    window.jumpToEx = (v) => { exIdx = parseInt(v); resetLab(); };
+    
+    // Admin Delete Functions
+    window.delLearnEx = (l, id) => { if(confirm("Delete?")) remove(ref(db, `learn_typing/${l}/${id}`)); };
+    window.delEx = (l, id) => { if(confirm("Delete?")) remove(ref(db, `exercises/${l}/${id}`)); };
+    window.delExamCard = (k) => { if(confirm("Delete card?")) remove(ref(db, `exams/${k}`)); };
+    window.addNewEx = () => { const l=document.getElementById('add-lang').value, t=document.getElementById('new-ex-title').value, c=document.getElementById('new-ex-text').value; if(t&&c) push(ref(db, `exercises/${l}`), {title:t, content:c}).then(()=>alert("Added!")); };
+    window.addLearnEx = () => { const l=document.getElementById('learn-lang').value, t=document.getElementById('new-learn-title').value, c=document.getElementById('new-learn-text').value; if(t&&c) push(ref(db, `learn_typing/${l}`), {title:t, content:c}).then(()=>alert("Lesson Added!")); };
+    window.addNewExamCard = () => { const t = document.getElementById('new-card-title').value, d = document.getElementById('new-card-desc').value; if(t) set(ref(db, `exams/${t}`), { description: d }).then(() => alert("Added")); };
+
+</script>
+</body>
+</html>
